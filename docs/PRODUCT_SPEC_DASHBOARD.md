@@ -206,8 +206,8 @@ Mọi widget, tooltip (i), modal, API và file xuất dữ liệu phải dùng �
 |---|---|---|---|
 | M01 | GMV (Sức bán) | Σ E1 + Σ E2 | ↑ |
 | M01a | VAT / GMV trước VAT | Σ VAT dòng của đơn trong M01; Trước VAT = M01 − VAT | — |
-| M02g | Đơn hàng gộp | COUNT(E1) + COUNT(E2) | ↑ |
-| M02 | Đơn hàng (Volume) | M02g − COUNT(E5) − COUNT(E6) | ↑ |
+| M02g | Đơn hàng gộp | COUNT(E1) + COUNT(E2) — trừ đơn có giá trị đơn = 0 (đơn bảo hành/0đ) | ↑ |
+| M02 | Đơn hàng (Volume) | M02g − COUNT(E5) − COUNT(E6) — đơn 0đ không bị trừ | ↑ |
 | M03 | Khách hàng mới | Khách có đơn ghi nhận GMV đầu tiên trong lịch sử rơi vào kỳ | ↑ |
 | M04 | Doanh thu (thực thu) | Σ E8 theo ngày thu | ↑ |
 | M05 | Giá trị điều chỉnh | −(M05a + M05b + M05c) | nghịch |
@@ -216,8 +216,8 @@ Mọi widget, tooltip (i), modal, API và file xuất dữ liệu phải dùng �
 | M05c | Hủy đơn đặt | Σ E6 | nghịch |
 | M06 | Doanh thu thuần (DTT) | M01 + M05 | ↑ |
 | M07 | Biên lợi nhuận gộp | (M06 − Giá vốn thuần) / M06 | ↑ |
-| M08 | AOV (Giá trị đơn TB) | M06 / M02 | ↑ |
-| M09 | UPT (Số SP / đơn) | Σ số lượng dòng của đơn trong M01 / M02g | ↑ |
+| M08 | AOV (Giá trị đơn TB) | M06 / M02 (mẫu đã loại đơn 0đ) | ↑ |
+| M09 | UPT (Số SP / đơn) | Σ số lượng dòng của đơn trong M01 trừ đơn 0đ / M02g | ↑ |
 | M10 | Nợ treo | Số dư nợ dương cuối ngày "Đến ngày" | nghịch |
 | M11 | Tỷ trọng nguồn GMV | GMV Đơn đặt / M01; GMV Đơn hàng không từ đơn đặt / M01 | — |
 | M12 | Tỷ lệ trả hàng (giá trị) | M05a / M01 | nghịch |
@@ -259,6 +259,7 @@ M02(K, P)  = M02g(K, P)
            − COUNT(dd Hủy sau Đơn tạm,           dd.ngay_huy ∈ K,       dd ∈ P)
 ```
 - Trả hàng **không** làm giảm số đơn.
+- **Đơn có giá trị đơn = 0 (đơn bảo hành/0đ)** không được tính vào M02g — và vì vậy cũng không thuộc mẫu số M08/M09; đơn đặt 0đ khi Kết thúc/Hủy cũng không bị trừ khỏi M02. Các bộ đếm "Đơn BH (0đ)" riêng (mục số đơn bảo hành) vẫn đếm các đơn này bình thường.
 - Thẻ "Đơn hàng (Volume)" hiển thị M02, phụ đề "Gộp: M02g · Kết thúc/Hủy: −k".
 
 **M03 — Khách hàng mới**
@@ -298,13 +299,13 @@ M07 = (M06 − Gia_von_thuan) / M06 × 100      // M06 ≤ 0 → hiển thị "�
 
 **M08 — AOV**
 ```
-M08(K, P) = M06(K, P) / M02(K, P)        // M02 ≤ 0 → "—"
+M08(K, P) = M06(K, P) / M02(K, P)        // M02 ≤ 0 → "—"; M02 đã loại đơn giá trị đơn = 0
 ```
 - Mọi widget hiển thị AOV dùng đúng công thức này. "AOV trung bình" của nhiều kỳ = ΣM06 / ΣM02 (gia quyền), **không** lấy trung bình các AOV kỳ.
 
 **M09 — UPT**
 ```
-M09(K, P) = Σ so_luong các dòng của đơn thuộc M01 / M02g      // M02g = 0 → "—"
+M09(K, P) = Σ so_luong các dòng của đơn thuộc M01 trừ đơn giá trị đơn = 0 / M02g      // M02g = 0 → "—"
 ```
 
 **M10 — Nợ treo**
